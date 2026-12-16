@@ -1204,3 +1204,13 @@ html, body {
   font-size: 18px;
   color: var(--ink);
 }
+
+@media (max-width: 1120px) {
+  .hud-top-left {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .obj-card {
+    width: 224px;
+  }
+}

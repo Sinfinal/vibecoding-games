@@ -500,13 +500,44 @@
     ctx.strokeRect(2, 2, 508, 124);
 
     ctx.fillStyle = '#eef3f7';
-    ctx.font = 'bold 42px "Segoe UI", Arial, sans-serif';
-    ctx.fillText(title, 36, 62);
+    ctx.font = 'bold 31px "Segoe UI", Arial, sans-serif';
+    ctx.fillText(title, 34, 60, 456);
     ctx.fillStyle = accent;
-    ctx.font = 'bold 22px Consolas, monospace';
-    ctx.fillText(subtitle, 38, 100);
+    ctx.font = 'bold 19px Consolas, monospace';
+    ctx.fillText(subtitle, 36, 98, 456);
 
     return setColorSpace(new THREE.CanvasTexture(c));
+  }
+
+  // 9b. Stacked Burlap Sandbag Texture
+  function createSandbagTexture() {
+    const size = 256;
+    const c = makeCanvas(size, size);
+    const ctx = c.getContext('2d');
+    const rng = mulberry32(8181);
+    ctx.fillStyle = '#5c5243';
+    ctx.fillRect(0, 0, size, size);
+
+    const rows = 6;
+    const rh = size / rows;
+    for (let r = 0; r < rows; r++) {
+      const y = r * rh;
+      const offset = (r % 2) * 42;
+      for (let x = -42; x < size + 42; x += 84) {
+        const g = ctx.createLinearGradient(0, y, 0, y + rh);
+        g.addColorStop(0, '#443c30');
+        g.addColorStop(0.28, '#756855');
+        g.addColorStop(0.75, '#615646');
+        g.addColorStop(1, '#363026');
+        ctx.fillStyle = g;
+        ctx.fillRect(x + offset + 2, y + 2, 80, rh - 4);
+      }
+    }
+    for (let i = 0; i < 2400; i++) {
+      ctx.fillStyle = rng() > 0.5 ? 'rgba(255,245,220,0.06)' : 'rgba(20,16,12,0.14)';
+      ctx.fillRect(rng() * size, rng() * size, 2, 2);
+    }
+    return configureRepeat(new THREE.CanvasTexture(c), 2, 1, true);
   }
 
   // 10. Procedural Soft Smoke / Dust Particle Sprite
@@ -651,6 +682,7 @@
     const serverSet = createServerRackSet();
     const helipadTex = createHelipadTexture();
     const gunmetalTex = createGunmetalTexture();
+    const sandbagTex = createSandbagTexture();
 
     const contOlive = createContainerSet('#3f4b3b', '#c9932b', 'MIL-04A', 301);
     const contNavy = createContainerSet('#263a4d', '#d4d9de', 'NAV-19C', 302);
@@ -765,19 +797,20 @@
       }),
       gunmetal: new THREE.MeshStandardMaterial({
         map: gunmetalTex,
-        color: 0x525a64,
-        roughness: 0.34,
-        metalness: 0.84,
+        color: 0x2d333b,
+        roughness: 0.44,
+        metalness: 0.72,
       }),
       gunPolymer: new THREE.MeshStandardMaterial({
-        color: 0x1a1e23,
-        roughness: 0.72,
-        metalness: 0.18,
+        color: 0x16191e,
+        roughness: 0.78,
+        metalness: 0.14,
       }),
       gunTan: new THREE.MeshStandardMaterial({
-        color: 0x8b7b62,
-        roughness: 0.64,
-        metalness: 0.22,
+        map: gunmetalTex,
+        color: 0x625646,
+        roughness: 0.66,
+        metalness: 0.24,
       }),
       barrelRed: new THREE.MeshStandardMaterial({
         color: 0xb82822,
@@ -790,9 +823,11 @@
         metalness: 0.24,
       }),
       sandbag: new THREE.MeshStandardMaterial({
-        color: 0x857862,
-        roughness: 0.94,
-        metalness: 0.02,
+        map: sandbagTex,
+        bumpMap: sandbagTex,
+        bumpScale: 0.12,
+        roughness: 0.96,
+        metalness: 0.0,
       }),
       glass: new THREE.MeshStandardMaterial({
         color: 0x6ea4c4,

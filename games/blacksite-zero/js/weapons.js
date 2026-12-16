@@ -419,8 +419,8 @@
       this.activeGrenades = [];
 
       // Tactical glove materials
-      this.sleeveMat = new THREE.MeshStandardMaterial({ color: 0x262c29, roughness: 0.85, metalness: 0.05 });
-      this.gloveMat = new THREE.MeshStandardMaterial({ color: 0x181a1d, roughness: 0.72, metalness: 0.12 });
+      this.sleeveMat = new THREE.MeshStandardMaterial({ color: 0x191e1c, roughness: 0.92, metalness: 0.04 });
+      this.gloveMat = new THREE.MeshStandardMaterial({ color: 0x121417, roughness: 0.82, metalness: 0.08 });
       this.holoRedMat = new THREE.MeshBasicMaterial({ color: 0xff2e2e });
       this.tritiumMat = new THREE.MeshBasicMaterial({ color: 0x38ff7a });
       this.lensMat = new THREE.MeshBasicMaterial({ color: 0x4da8da, transparent: true, opacity: 0.16, side: THREE.DoubleSide });
@@ -453,13 +453,13 @@
       rightArm.rotation.set(1.05, 0, -0.22);
       group.add(rightArm);
 
-      const leftHand = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.065, 0.095), this.gloveMat);
+      const leftHand = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.062, 0.088), this.gloveMat);
       leftHand.position.copy(frontPos);
       group.add(leftHand);
 
-      const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.050, 0.42, 8), this.sleeveMat);
-      leftArm.position.set(frontPos.x - 0.14, frontPos.y - 0.12, frontPos.z + 0.22);
-      leftArm.rotation.set(1.12, 0, 0.48);
+      const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.048, 0.38, 8), this.sleeveMat);
+      leftArm.position.set(frontPos.x - 0.13, frontPos.y - 0.15, frontPos.z + 0.24);
+      leftArm.rotation.set(1.22, 0, 0.52);
       group.add(leftArm);
     }
 
