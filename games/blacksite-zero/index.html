@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>黑域零点 BLACKSITE: ZERO HOUR — 3D 战术突袭 FPS</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Screen Feedback Overlays -->
+  <div id="low-health-overlay"></div>
+  <div id="damage-vignette"></div>
+  <div id="damage-arc"></div>
+
+  <!-- 3.5x Illuminated DMR Tactical Scope -->
+  <div id="scope-overlay">
+    <svg class="scope-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="200" cy="200" r="190" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2" />
+      <!-- Horizontal & Vertical Stadia Hairlines -->
+      <line x1="10" y1="200" x2="178" y2="200" stroke="rgba(22,26,30,0.92)" stroke-width="1.6" />
+      <line x1="222" y1="200" x2="390" y2="200" stroke="rgba(22,26,30,0.92)" stroke-width="1.6" />
+      <line x1="200" y1="10" x2="200" y2="178" stroke="rgba(22,26,30,0.92)" stroke-width="1.6" />
+      <line x1="200" y1="222" x2="200" y2="390" stroke="rgba(22,26,30,0.92)" stroke-width="1.6" />
+      <!-- Outer Thick Posts -->
+      <line x1="10" y1="200" x2="96" y2="200" stroke="#080a0c" stroke-width="5" />
+      <line x1="304" y1="200" x2="390" y2="200" stroke="#080a0c" stroke-width="5" />
+      <line x1="200" y1="304" x2="200" y2="390" stroke="#080a0c" stroke-width="5" />
+      <!-- Mil-Dot Ballistic Drop Ticks -->
+      <line x1="150" y1="194" x2="150" y2="206" stroke="rgba(240,165,38,0.8)" stroke-width="1.4" />
+      <line x1="250" y1="194" x2="250" y2="206" stroke="rgba(240,165,38,0.8)" stroke-width="1.4" />
+      <line x1="193" y1="238" x2="207" y2="238" stroke="rgba(240,165,38,0.8)" stroke-width="1.4" />
+      <line x1="195" y1="264" x2="205" y2="264" stroke="rgba(240,165,38,0.8)" stroke-width="1.4" />
+      <line x1="196" y1="288" x2="204" y2="288" stroke="rgba(240,165,38,0.8)" stroke-width="1.4" />
+      <!-- Illuminated Center Red Chevron -->
+      <polyline points="193,205 200,198 207,205" fill="none" stroke="#ff3026" stroke-width="2.2" />
+      <circle cx="200" cy="200" r="1.8" fill="#ff3026" />
+    </svg>
+    <div class="scope-telemetry">
+      <span>OPTIC 3.5× BDC</span>
+      <span id="scope-range">DIST ---M</span>
+      <span id="scope-breath">[SHIFT] 屏息稳镜</span>
+    </div>
+  </div>
+
+  <!-- Live In-Game Tactical HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top-Center Bearing Compass -->
+    <div class="compass-shell">
+      <div class="compass-window">
+        <div id="compass-track"></div>
+      </div>
+      <div class="compass-caret"></div>
+      <div id="compass-deg">000°</div>
+    </div>
+
+    <!-- HVT Boss Health Bar -->
+    <div id="boss-bar-wrap">
+      <div class="boss-head">
+        <span id="boss-name">重装机枪手 [HVT]</span>
+        <span>HIGH VALUE TARGET</span>
+      </div>
+      <div class="boss-track">
+        <div id="boss-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- COD Kill Medal Banner -->
+    <div id="medal-banner">
+      <div id="medal-title">首杀 FIRST BLOOD</div>
+      <div id="medal-sub">+100 战术先手奖励</div>
+    </div>
+
+    <!-- Top-Left Radar Minimap + Objective Tracker -->
+    <div class="hud-top-left">
+      <div class="radar-box">
+        <canvas id="minimap-canvas" width="164" height="164"></canvas>
+        <div id="uav-status">UAV 在线</div>
+      </div>
+      <div class="obj-card">
+        <div class="obj-meta">
+          <span id="wave-badge">战役 STAGE 1</span>
+          <span class="obj-counts">敌军 <strong id="alive-val">0</strong></span>
+        </div>
+        <div id="obj-title">突袭机库节点</div>
+        <div id="obj-desc">突破庭院防线并接入机库战术终端 A</div>
+        <div id="obj-prog-wrap">
+          <div id="obj-prog-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top-Right Score & Kill Feed -->
+    <div class="hud-top-right">
+      <div class="score-strip">
+        <div class="stat-cell">
+          <span class="stat-lbl">战绩得分</span>
+          <span class="stat-num" id="score-val">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-lbl">当前连杀</span>
+          <span class="stat-num" id="streak-val">×0</span>
+        </div>
+      </div>
+      <div id="kill-feed"></div>
+    </div>
+
+    <!-- Center Crosshair + Multi-State Hitmarker + COD Score Waterfall -->
+    <div id="crosshair">
+      <div class="ch-dot"></div>
+      <div class="ch-line ch-top"></div>
+      <div class="ch-line ch-bot"></div>
+      <div class="ch-line ch-left"></div>
+      <div class="ch-line ch-right"></div>
+    </div>
+
+    <div id="hitmarker">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div id="armor-break-icon">❖ 破甲 ARMOR CRACKED</div>
+    <div id="score-pop-stack"></div>
+
+    <!-- 3D Projected World Waypoint -->
+    <div id="world-waypoint">
+      <div class="wp-diamond"></div>
+      <div id="wp-label">目标点</div>
+      <div id="wp-dist">0m</div>
+    </div>
+
+    <!-- Interact Prompt & Radio Comms -->
+    <div id="interact-prompt">[E] 交互</div>
+    <div id="radio-box">
+      <div id="radio-sender">指挥官 // OVERLORD</div>
+      <div id="radio-text">全员就位，开始行动。</div>
+    </div>
+
+    <!-- Bottom-Left Vitals -->
+    <div class="hud-bottom-left">
+      <div class="vital-row">
+        <span class="vital-lbl">护甲</span>
+        <div class="vital-track"><div id="armor-bar"></div></div>
+        <span class="vital-num" id="armor-val">75</span>
+      </div>
+      <div class="vital-row">
+        <span class="vital-lbl">生命</span>
+        <div class="vital-track"><div id="hp-bar"></div></div>
+        <span class="vital-num" id="hp-val">100</span>
+      </div>
+      <div class="vital-footer">
+        <span id="stance-label">站姿警戒 STAND</span>
+        <span>[ESC] 暂停 / 设置</span>
+      </div>
+    </div>
+
+    <!-- Bottom-Right COD Killstreaks + Weapon Dock -->
+    <div class="hud-bottom-right">
+      <div class="killstreak-dock">
+        <span id="ks-progress-text">当前连杀 0</span>
+        <div class="ks-slot" id="ks-uav">
+          <span>3杀 · UAV 雷达透视</span>
+          <span class="ks-key">5</span>
+        </div>
+        <div class="ks-slot" id="ks-airstrike">
+          <span>5杀 · 精确制导空袭</span>
+          <span class="ks-key">6</span>
+        </div>
+        <div class="ks-slot" id="ks-gunship">
+          <span>7杀 · 武装直升机支援</span>
+          <span class="ks-key">7</span>
+        </div>
+      </div>
+
+      <div class="weapon-dock">
+        <div class="weapon-header">
+          <span id="weapon-name">MK-18 MOD 1 · 战术突击步枪</span>
+          <span id="weapon-mode">AUTO</span>
+        </div>
+        <div class="ammo-row">
+          <div class="ammo-digits">
+            <span id="ammo-cur">30</span>
+            <span id="ammo-res">/ 180</span>
+          </div>
+          <div class="equip-row">
+            <span class="equip-pill">[G]雷 <b id="grenade-count">3</b></span>
+            <span class="equip-pill">[Q]针 <b id="stim-count">2</b></span>
+          </div>
+        </div>
+        <div id="reload-bar-wrap">
+          <div id="reload-bar-fill"></div>
+        </div>
+        <div class="weapon-slots">
+          <div class="wslot active">1 步枪</div>
+          <div class="wslot">2 霰弹</div>
+          <div class="wslot">3 狙击</div>
+          <div class="wslot">4 消音</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Tactical Deployment Menu (Live 3D Compound Behind!) -->
+  <div id="menu-overlay" class="overlay">
+    <div class="menu-col">
+      <div class="brand-meta">
+        <span>TASK FORCE 141 // WEBGL PBR</span>
+        <span id="best-score-badge">首次部署 READY</span>
+      </div>
+
+      <h1 class="game-title">黑域零点<br />BLACKSITE: ZERO HOUR</h1>
+      <p class="game-subtitle">
+        现代战术突袭第一人称射击。包含 4 把可开镜 3D 枪械、战术滑铲、可引爆油桶、破甲爆头反馈与 COD 级三大连杀火力支援。
+      </p>
+
+      <div class="mode-buttons">
+        <button id="btn-start-campaign" class="btn-tactical primary">
+          <div>
+            <span class="btn-main-txt">开始战术突袭战役</span>
+            <span class="btn-sub-txt">3 阶段目标行动：突破机库 → 坚守服务器解密 → 猎杀重装 HVT 撤离</span>
+          </div>
+          <span style="font-size:20px;font-weight:800;">▸</span>
+        </button>
+
+        <button id="btn-start-survival" class="btn-tactical">
+          <div>
+            <span class="btn-main-txt">无尽波次生存演习</span>
+            <span class="btn-sub-txt">迎战递增难度 QRF 特遣队与重装头目，连锁触发 UAV / 空袭 / 炮艇机</span>
+          </div>
+          <span style="font-size:20px;color:var(--amber);">▸</span>
+        </button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="ctrl-row"><span>移动 / 冲刺 / 跳跃</span><span class="ctrl-key">WASD / Shift / Space</span></div>
+        <div class="ctrl-row"><span>蹲姿 / 战术滑铲</span><span class="ctrl-key">C 或 Shift+C</span></div>
+        <div class="ctrl-row"><span>开火 / 精确开镜 ADS</span><span class="ctrl-key">左键 / 右键</span></div>
+        <div class="ctrl-row"><span>切换枪械 / 换弹</span><span class="ctrl-key">1-4 滚轮 / R</span></div>
+        <div class="ctrl-row"><span>破片手雷 / 急救护甲</span><span class="ctrl-key">G / Q</span></div>
+        <div class="ctrl-row"><span>战术近战 / 终端交互</span><span class="ctrl-key">V 或 F / E</span></div>
+        <div class="ctrl-row"><span>连杀支援 UAV/空袭/炮艇</span><span class="ctrl-key">5 / 6 / 7</span></div>
+        <div class="ctrl-row"><span>狙击屏息稳镜</span><span class="ctrl-key">开镜时按住 Shift</span></div>
+      </div>
+
+      <a class="back-hub-link" href="../../index.html">← 返回 VibeCoding 游戏大厅</a>
+    </div>
+  </div>
+
+  <!-- Pause & Live Settings Menu -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="modal-card">
+      <div class="modal-title">战术暂停 // PAUSED</div>
+
+      <div class="setting-row">
+        <span>鼠标灵敏度</span>
+        <div class="setting-ctrl">
+          <input id="set-sens" type="range" min="0.25" max="2.5" step="0.05" value="1.0" />
+          <span id="val-sens" class="setting-val">1.00</span>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span>视场角 (FOV)</span>
+        <div class="setting-ctrl">
+          <input id="set-fov" type="range" min="68" max="105" step="1" value="78" />
+          <span id="val-fov" class="setting-val">78°</span>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span>音效主音量</span>
+        <div class="setting-ctrl">
+          <input id="set-vol" type="range" min="0" max="100" step="5" value="75" />
+          <span id="val-vol" class="setting-val">75%</span>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span>渲染画质预设</span>
+        <div class="setting-ctrl">
+          <select id="set-quality">
+            <option value="high">高画质 (2× DPR + 实时软阴影)</option>
+            <option value="medium">中画质 (1.4× DPR + 阴影)</option>
+            <option value="low">流畅模式 (1× DPR 无阴影)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span>反转鼠标 Y 轴</span>
+        <input id="set-invert" type="checkbox" />
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-resume" class="btn-tactical primary">继续战斗</button>
+        <button id="btn-restart" class="btn-tactical">重新部署</button>
+        <button id="btn-back-menu" class="btn-tactical">返回主界面</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- After-Action Report (Victory / Game Over) -->
+  <div id="end-overlay" class="overlay hidden">
+    <div class="modal-card">
+      <div class="end-header">
+        <div id="end-title" class="end-title win">行动圆满完成</div>
+        <div id="end-rank">S</div>
+      </div>
+
+      <div class="aar-grid">
+        <div class="aar-cell"><span>总战绩得分</span><strong id="aar-score">0</strong></div>
+        <div class="aar-cell"><span>击杀 / 爆头率</span><strong id="aar-kills">0</strong></div>
+        <div class="aar-cell"><span>射击命中率</span><strong id="aar-acc">0%</strong></div>
+        <div class="aar-cell"><span>最高连杀记录</span><strong id="aar-streak">0</strong></div>
+        <div class="aar-cell" style="grid-column: span 2;"><span>行动耗时</span><strong id="aar-time">00:00</strong></div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-end-retry" class="btn-tactical primary">再次部署</button>
+        <button id="btn-end-menu" class="btn-tactical">返回主菜单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vendored Three.js r147 + Modular Game Engine (100% file:// & GitHub Pages Compatible!) -->
+  <script src="libs/three.min.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/level.js"></script>
+  <script src="js/weapons.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
