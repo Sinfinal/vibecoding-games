@@ -176,45 +176,21 @@
       transform: translateX(4px);
     }
 
-    /* Extensible Archive Shelf */
-    .shelf-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 18px;
+    .redshift {
+      --accent: #ff573d;
+      --accent-hover: #ff826d;
+      background: #1c191c;
     }
-
-    .shelf-head h3 {
-      font-size: 18px;
-      font-weight: 700;
+    .redshift .flagship-art {
+      background: #170c0c url("games/redshift/assets/title.jpg") 71% center / cover;
     }
-
-    .shelf-head span {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--muted);
+    .redshift .tag-row span {
+      background: #ff503011;
+      border-color: #ff573d66;
     }
-
-    .shelf-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 16px;
-    }
-
-    .slot-card {
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      padding: 22px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .slot-card strong {
-      display: block;
-      color: var(--ink);
-      margin-bottom: 6px;
-      font-size: 15px;
-    }
+    .redshift h2 { font-size: clamp(32px, 3.3vw, 48px); }
+    .redshift .specs { grid-template-columns: 1fr; }
+    .redshift .specs div { display: flex; gap: 16px; }
 
     footer {
       margin-top: 56px;
@@ -240,6 +216,22 @@
         GitHub / Sinfinal/vibecoding-games
       </a>
     </header>
+
+    <section class="flagship redshift">
+      <a class="flagship-art" href="games/redshift/index.html" aria-label="进入赤移"></a>
+      <div class="flagship-body">
+        <div>
+          <div class="tag-row"><span>科幻 FPS</span><span>单人防守</span><span>键鼠操作</span></div>
+          <h2>赤移 REDSHIFT</h2>
+          <p>日蚀前最后一次守站。瞄准无人机的发光核心，冲刺穿过弹幕，在两轮强化后迎战日蚀母舰。</p>
+        </div>
+        <div class="specs">
+          <div><strong>战斗</strong>左键射击 · 右键瞄准 · R 换弹</div>
+          <div><strong>机动</strong>WASD 移动 · C 冲刺 · Q 脉冲</div>
+        </div>
+        <a class="play-cta" href="games/redshift/index.html"><span>开始日蚀行动</span><span>PLAY ▸</span></a>
+      </div>
+    </section>
 
     <section class="flagship">
       <div class="flagship-art">
@@ -299,23 +291,6 @@
           <span>立即部署进入战区</span>
           <span>PLAY ▸</span>
         </a>
-      </div>
-    </section>
-
-    <section>
-      <div class="shelf-head">
-        <h3>后续游戏扩展位</h3>
-        <span>games/&lt;game-slug&gt;/index.html</span>
-      </div>
-      <div class="shelf-grid">
-        <div class="slot-card">
-          <strong>即将加入 · Game Slot 02</strong>
-          所有新增的 VibeCoding HTML 游戏都将按独立目录收纳在 <code>games/</code> 下，并在大厅一键直达。
-        </div>
-        <div class="slot-card">
-          <strong>零构建规范</strong>
-          每款作品坚持纯静态前端、本地化依赖与跨平台浏览器即开即玩。
-        </div>
       </div>
     </section>
 

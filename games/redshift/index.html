@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#120f10">
+<title>赤移 REDSHIFT · VibeCoding Games</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="world"></canvas>
+<canvas id="hud"></canvas>
+<div id="menu">
+  <div class="art"></div>
+  <div class="haze"></div>
+  <canvas id="embers"></canvas>
+  <header>
+    <div class="brand"><i></i><b>VIBECODING<span>GAMES</span></b></div>
+    <div class="toolbar">
+      <button id="sound" title="声音" aria-label="切换声音">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="waves" d="M15.5 8a6 6 0 0 1 0 8M18.6 5a10 10 0 0 1 0 14"/><path class="muted" d="m16 9 6 6m0-6-6 6"/></svg>
+      </button>
+      <button id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <div class="eyebrow"><span></span> 赤 移 <i></i> 日 蚀 行 动</div>
+    <h1 aria-label="REDSHIFT"><svg viewBox="0 0 676 120" role="img">
+      <defs>
+        <g id="word" fill="currentColor" fill-rule="evenodd" transform="translate(18 4) skewX(-9)">
+          <path d="M0 0H64L76 12V58L64 70L79 112H50L37 74H27V112H0ZM27 23V52H49V23Z"/>
+          <path d="M85 0H154V23H112V43H149V66H112V89H154V112H85Z"/>
+          <path d="M163 0H226L240 14V98L226 112H163ZM190 23V89H212V23Z"/>
+          <path d="M262 0H314L326 12V36H299V22H277V42L313 47L326 60V100L314 112H261L249 100V76H277V90H299V69L261 64L249 52V13Z"/>
+          <path d="M336 0H363V43H385V0H412V112H385V67H363V112H336Z"/>
+          <path d="M423 0H451V112H423Z"/>
+          <path d="M462 0H531V23H489V45H525V68H489V112H462Z"/>
+          <path d="M539 0H622V24H594V112H567V24H539Z"/>
+        </g>
+        <clipPath id="cut"><path d="M0 0H676V60H0ZM0 64H676V120H0Z"/></clipPath>
+      </defs>
+      <use href="#word" clip-path="url(#cut)"/>
+      <path fill="#ff4228" d="M650 4h10l-18 112h-10zM665 4h10l-18 112h-10z"/>
+    </svg></h1>
+    <div id="tagline">守住采能站，击退机群，摧毁母舰。</div>
+    <div class="actions">
+      <button class="deploy" id="start"><span><i class="play"></i>开始行动</span><b>ENTER <em>↵</em></b></button>
+      <div class="secondary">
+        <button id="controls"><svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.2M8.5 9h.2M12 9h.2M15.5 9h.2M19 9h.2M5 12h.2M8.5 12h.2M12 12h.2M15.5 12h.2M19 12h.2M8 15.5h8"/></svg>操作指南</button>
+        <button id="settings"><svg viewBox="0 0 24 24"><path d="M3 6h9m4 0h5M3 12h3m4 0h11M3 18h11m4 0h3"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg>游戏设置</button>
+      </div>
+    </div>
+    <div id="error" role="alert"></div>
+  </main>
+  <footer><div><strong></strong>个人最佳 <b id="best">000000</b></div><span>REDSHIFT &nbsp; / &nbsp; 1.0</span></footer>
+</div>
+<section id="overlay" hidden>
+ <div class="panel">
+   <div class="eyebrow"><span></span><small id="kicker"></small></div>
+   <h2 id="heading"></h2>
+   <div id="content"></div>
+   <div id="buttons"></div>
+ </div>
+</section>
+<script src="../blacksite-zero/libs/three.min.js"></script>
+<script src="assets/sky.js"></script>
+<script src="assets/plates.js"></script>
+<script src="assets/hangar.js"></script>
+<script src="assets/deck.js"></script>
+<script src="assets/drone.js"></script>
+<script src="assets/effects.js"></script>
+<script src="audio.js"></script>
+<script src="scene.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

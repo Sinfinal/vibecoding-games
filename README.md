@@ -8,6 +8,17 @@
 
 ## 🎯 已收录游戏
 
+### 02. 赤移 REDSHIFT · 日蚀行动
+
+[在线游玩](https://sinfinal.github.io/vibecoding-games/games/redshift/) · [游戏源文件](./games/redshift/)
+
+在红色荒原的采能站抵御三波机群。击中发光核心可造成双倍伤害，连续击毁可以累积分数。每波结束后选择强化，最后一波要躲开母舰的扇形弹幕和轨道打击。
+
+- 使用桌面浏览器和键鼠。下载整个仓库并解压，双击 `games/redshift/index.html` 即可离线启动。游戏复用仓库里的 Three.js r147。
+- WASD 移动，Shift 加速，空格跳跃。左键射击，右键瞄准，R 更换电芯。
+- C 定向冲刺，Q 释放电磁脉冲并清除来弹。黄环蓄满前横移，地面出现红圈时冲出范围。
+- Esc 或 P 暂停。灵敏度、视野、音量、精度、震动和个人最佳成绩保存在浏览器本地。
+
 ### 01. 黑域零点 — BLACKSITE: ZERO HOUR（3D 现代战术突袭 FPS）
 
 - **在线直达**：`https://sinfinal.github.io/vibecoding-games/games/blacksite-zero/`
@@ -56,6 +67,11 @@ vibecoding-games/
 ├── index.html                  # 游戏大厅入口
 ├── README.md
 └── games/
+    ├── redshift/               # 赤移 · 日蚀行动
+    │   ├── index.html
+    │   ├── assets/             # 场景、敌机、第一人称视角与特效素材
+    │   ├── style.css
+    │   └── scene.js, game.js, audio.js, ui.js
     └── blacksite-zero/         # 第一款作品：黑域零点 3D 战术 FPS
         ├── index.html
         ├── css/style.css
