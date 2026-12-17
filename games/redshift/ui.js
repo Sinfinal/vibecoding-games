@@ -48,6 +48,40 @@ function resize(){
 window.addEventListener('resize',resize);
 resize();
 const white='#fffaf1', red='#ff5137', cyan='#7df0fb', gold='#ffcf79';
+// The effects atlas stores light over opaque black. Convert one tile once so
+// the transparent HUD never occludes the WebGL scene with the atlas background.
+function prepareMuzzleFlash(tile){
+  const canvas=document.createElement('canvas');
+  canvas.width=tile.width;
+  canvas.height=tile.height;
+  const paint=canvas.getContext('2d');
+  paint.drawImage(tile,0,0);
+  const frame=paint.getImageData(0,0,canvas.width,canvas.height);
+  const rgba=frame.data;
+  for(let i=0;i<rgba.length;i+=4){
+    const peak=Math.max(rgba[i],rgba[i+1],rgba[i+2]);
+    if(peak<=8){
+      rgba[i+3]=0;
+      continue;
+    }
+    // Preserve the color of dim embers as their coverage decreases.
+    const scale=255/peak;
+    rgba[i]*=scale;
+    rgba[i+1]*=scale;
+    rgba[i+2]*=scale;
+    rgba[i+3]=255*(peak-8)/247;
+  }
+  paint.putImageData(frame,0,0);
+  const radius=canvas.width/2;
+  const edge=paint.createRadialGradient(radius,radius,radius*.74,radius,radius,radius);
+  edge.addColorStop(0,'white');
+  edge.addColorStop(1,'transparent');
+  paint.globalCompositeOperation='destination-in';
+  paint.fillStyle=edge;
+  paint.fillRect(0,0,canvas.width,canvas.height);
+  return canvas;
+}
+
 function drawViewmodel(g,c,w,h){
   const p=g.p;
   const hip=assets[6],ads=assets[7];
@@ -78,28 +112,25 @@ function drawViewmodel(g,c,w,h){
     c.rotate(-.044*transition-shift*.32+drift*.36+p.kick*.019);
     c.translate(-handWidth*.6,-handHeight*.6);
     const size=handWidth*(1+p.kick*.024+shift*.17);
-    const mx=size*.225,my=handHeight*.17;
-    if(p.flash>0){
-      c.save();c.translate(mx,my);c.globalCompositeOperation='lighter';
-      light(0,0,h*.145,p.flash*16);
-      for(let j=0;j<9;j++){
-        c.rotate(TAU/9);
-        c.fillStyle=j%2?'#ff722697':'#ffe7a0c9';
-        c.beginPath();c.moveTo(-h*.012,0);c.lineTo(0,random(.045,.136)*h);c.lineTo(h*.013,0);c.fill();
-      }
+    const mx=size*.221,my=size*hip.height/hip.width*.171;
+    const intensity=clamp(p.flash/.052,0,1);
+    if(intensity>0){
+      const flashSize=h*(.27-.05*intensity);
+      c.save();
+      c.translate(mx,my);
+      c.rotate(g.shots*2.1);
+      c.globalAlpha=Math.sqrt(intensity);
+      c.drawImage(g.stage.muzzleFlash,-flashSize/2,-flashSize/2,flashSize,flashSize);
       c.restore();
     }
     c.drawImage(hip,0,0,size,size*hip.height/hip.width);
-    if(p.flash>0){
+    if(intensity>0){
       c.save();
       c.globalCompositeOperation='lighter';
-      const flashSize=.23*h;
-      c.translate(mx,my);c.rotate(g.shots*2.1);
-      c.globalAlpha=clamp(p.flash*19,0,.85);
-      c.drawImage(assets[5],0,0,assets[5].width/2,assets[5].height/2,-flashSize/2,-flashSize/2,flashSize,flashSize);
+      light(mx,my,h*.155,intensity*.56);
+      light(mx,my,h*.042,intensity*.97);
       c.restore();
     }
-    if(p.flash>0)light(mx,my,h*.21,p.flash*10);
   }else{
     const size=h*(.864+p.kick*.019);
     c.translate(cx+drift*h*.18,cy+h*(.19*(1-zoom)-lift*.35));
@@ -307,6 +338,7 @@ async function start(){
     if(!battle){
       await Promise.all(assets.map(img=>img.decode()));
       stage=new Outpost($('world'),...assets);
+      stage.muzzleFlash=prepareMuzzleFlash(stage.frames[0].image);
       battle=new Battle(stage,audio,prefs);
       resize();
     }
